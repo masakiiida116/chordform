@@ -1,0 +1,765 @@
+<title>コード早見帳 ― ギターコードフォーム検索</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #E7E4D6;
+    --bg-elevated: #DED9C7;
+    --bg-elevated-2: #D3CDB9;
+    --text: #211D16;
+    --text-dim: #6B6355;
+    --accent: #96711F;
+    --accent-strong: #7A5A16;
+    --accent-2: #8C2A2A;
+    --accent-2-strong: #712121;
+    --string: #6E7C80;
+    --line: rgba(33,29,22,0.16);
+    --line-strong: rgba(33,29,22,0.34);
+    --ok: #4C6B45;
+    --shadow: rgba(33,29,22,0.18);
+
+    --font-display: "Rockwell", "Roboto Slab", Georgia, "Hiragino Mincho ProN", serif;
+    --font-body: "Segoe UI", "Hiragino Sans", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17130F;
+      --bg-elevated: #211B14;
+      --bg-elevated-2: #2A2318;
+      --text: #ECE6D8;
+      --text-dim: #9C9584;
+      --accent: #D8AE55;
+      --accent-strong: #F0C878;
+      --accent-2: #C4523F;
+      --accent-2-strong: #DE6A56;
+      --string: #A8B8BC;
+      --line: rgba(236,230,216,0.14);
+      --line-strong: rgba(236,230,216,0.3);
+      --ok: #7FA173;
+      --shadow: rgba(0,0,0,0.45);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #17130F;
+    --bg-elevated: #211B14;
+    --bg-elevated-2: #2A2318;
+    --text: #ECE6D8;
+    --text-dim: #9C9584;
+    --accent: #D8AE55;
+    --accent-strong: #F0C878;
+    --accent-2: #C4523F;
+    --accent-2-strong: #DE6A56;
+    --string: #A8B8BC;
+    --line: rgba(236,230,216,0.14);
+    --line-strong: rgba(236,230,216,0.3);
+    --ok: #7FA173;
+    --shadow: rgba(0,0,0,0.45);
+  }
+  :root[data-theme="light"] {
+    --bg: #E7E4D6;
+    --bg-elevated: #DED9C7;
+    --bg-elevated-2: #D3CDB9;
+    --text: #211D16;
+    --text-dim: #6B6355;
+    --accent: #96711F;
+    --accent-strong: #7A5A16;
+    --accent-2: #8C2A2A;
+    --accent-2-strong: #712121;
+    --string: #6E7C80;
+    --line: rgba(33,29,22,0.16);
+    --line-strong: rgba(33,29,22,0.34);
+    --ok: #4C6B45;
+    --shadow: rgba(33,29,22,0.18);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .hero { display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 24px; }
+  .eyebrow {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(28px, 5vw, 42px);
+    text-wrap: balance;
+    letter-spacing: 0.01em;
+  }
+  .tagline { margin: 0; max-width: 62ch; color: var(--text-dim); font-size: 15px; line-height: 1.6; }
+
+  .control-block { display: flex; flex-direction: column; gap: 10px; }
+  .control-label {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .controls { display: flex; flex-direction: column; gap: 20px; }
+
+  .root-grid, .quality-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    appearance: none;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-elevated);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 7px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+  .pill:hover { border-color: var(--accent); }
+  .pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #F5F0E4;
+    font-weight: 700;
+  }
+  @media (prefers-color-scheme: dark) {
+    .pill.active { color: #1B1712; }
+  }
+  :root[data-theme="dark"] .pill.active { color: #1B1712; }
+  :root[data-theme="light"] .pill.active { color: #F5F0E4; }
+
+  .chord-display {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 0 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .chord-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(40px, 8vw, 64px);
+    color: var(--accent-2);
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    padding: 6px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--text); border-bottom: 2px solid var(--accent-2); font-weight: 700; }
+  .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .omit-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-dim);
+    cursor: pointer;
+    user-select: none;
+  }
+  .omit-toggle input { accent-color: var(--accent-2); width: 15px; height: 15px; }
+
+  .results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+    gap: 14px;
+  }
+  .empty-state {
+    grid-column: 1 / -1;
+    color: var(--text-dim);
+    font-size: 14px;
+    padding: 24px 0;
+  }
+
+  .card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+    border-radius: 3px;
+    padding: 12px 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 1px 0 var(--shadow);
+  }
+  .card.cat-open { border-top-color: var(--string); }
+  .card.cat-barre { border-top-color: var(--accent); }
+  .card.cat-highSimple, .card.cat-highSkip { border-top-color: var(--accent-2); }
+  .card.cat-shellSimple, .card.cat-shellSkip { border-top-color: var(--ok); }
+  .card.cat-highSkip, .card.cat-shellSkip { border-top-style: dashed; }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 18px;
+  }
+  .card-top-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .chip {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .chip::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-right: 5px;
+    background: var(--string);
+    vertical-align: middle;
+  }
+  .cat-open .chip::before { background: var(--string); }
+  .cat-barre .chip::before { background: var(--accent); }
+  .cat-highSimple .chip::before, .cat-highSkip .chip::before { background: var(--accent-2); }
+  .cat-shellSimple .chip::before, .cat-shellSkip .chip::before { background: var(--ok); }
+
+  .subchip {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    padding: 1px 5px;
+    white-space: nowrap;
+  }
+
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--accent-2-strong);
+    border: 1px solid var(--accent-2);
+    border-radius: 2px;
+    padding: 1px 5px;
+    white-space: nowrap;
+  }
+
+  .diagram { display: flex; justify-content: center; }
+  .diagram svg { display: block; }
+
+  .card-meta {
+    display: flex;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+  .card-seq {
+    display: flex;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.01em;
+  }
+
+  .load-more-wrap { display: flex; justify-content: center; padding-top: 4px; }
+  .load-more {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 9px 20px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .load-more:hover { border-color: var(--accent); color: var(--accent); }
+
+  .footer-note { border-top: 1px solid var(--line); padding-top: 16px; }
+  .footer-note p { margin: 0; color: var(--text-dim); font-size: 12.5px; line-height: 1.7; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<div class="app">
+  <header class="hero">
+    <p class="eyebrow">Guitar Chord Voicing Finder</p>
+    <h1>コード早見帳</h1>
+    <p class="tagline">ルート音とコードタイプを選ぶと、オープン・バレー・ハイポジション・省略形(簡易フォーム)まで、押さえ方を指板図で一発表示します。</p>
+  </header>
+
+  <section class="controls">
+    <div class="control-block">
+      <h2 class="control-label">ルート音 / Root</h2>
+      <div class="root-grid" id="rootGrid"></div>
+    </div>
+    <div class="control-block">
+      <h2 class="control-label">コードタイプ / Quality</h2>
+      <div class="quality-grid" id="qualityGrid"></div>
+    </div>
+  </section>
+
+  <section class="chord-display">
+    <div class="chord-name" id="chordNameDisplay">C</div>
+    <div class="filter-row">
+      <div class="tabs" id="categoryTabs">
+        <button class="tab active" data-cat="all" type="button">すべて</button>
+        <button class="tab" data-cat="open" type="button">オープン</button>
+        <button class="tab" data-cat="barre" type="button">バレー</button>
+        <button class="tab" data-cat="highSimple" type="button">ハイポジション</button>
+        <button class="tab" data-cat="highSkip" type="button">ハイポジション(弦飛び)</button>
+        <button class="tab" data-cat="shellSimple" type="button">シンプル省略形</button>
+        <button class="tab" data-cat="shellSkip" type="button">弦飛び省略形</button>
+      </div>
+      <label class="omit-toggle">
+        <input type="checkbox" id="includeOmit" checked />
+        <span>省略形(簡易フォーム)を含む</span>
+      </label>
+    </div>
+  </section>
+
+  <section class="results" id="resultsGrid"></section>
+  <div class="load-more-wrap" id="loadMoreWrap" hidden>
+    <button class="load-more" id="loadMoreBtn" type="button">もっと見る</button>
+  </div>
+
+  <footer class="footer-note">
+    <p>レギュラーチューニング(6弦から E-A-D-G-B-E)、0〜12フレットの範囲で押弦の組み合わせを総当たり探索しています。指板図の上部の数字は弦番号(6=低いE弦〜1=高いE弦)、左側の数字は実際のフレット番号です。丸の中の文字は度数(R=ルート、3=長3度、m3=短3度、5=完全5度、m7=短7度など)を表し、赤茶色の丸がルート音です。カード上部の枠線が点線のものは、間の弦をミュートして飛び越える「弦飛び」の押さえ方です(実線は隣り合う弦だけで完結)。「シンプル省略形」「弦飛び省略形」は2〜3本の弦だけで弾ける省略型で、カード内の「2弦」「3弦」バッジで実際の使用弦数がわかります。コードを成立させる音(ルートや3度、7度など)が2〜3本の弦に収まらないコードタイプでは、どちらのタブも該当なしになることがあります。</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var NOTE_LABELS = ["C","C#/D♭","D","D#/E♭","E","F","F#/G♭","G","G#/A♭","A","A#/B♭","B"];
+  var NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+  var OPEN_PC = [4,9,2,7,11,4]; // string0 = low E(6th) ... string5 = high E(1st)
+  var MAX_FRET = 12;
+  var MAX_SPAN = 3;
+
+  var CHORD_TYPES = [
+    { id:"maj",    suffix:"",      name:"メジャー",                 intervals:[{iv:0,name:"R",ess:true},{iv:4,name:"3",ess:true},{iv:7,name:"5",ess:false}] },
+    { id:"min",    suffix:"m",     name:"マイナー",                 intervals:[{iv:0,name:"R",ess:true},{iv:3,name:"m3",ess:true},{iv:7,name:"5",ess:false}] },
+    { id:"dom7",   suffix:"7",     name:"セブンス",                 intervals:[{iv:0,name:"R",ess:true},{iv:4,name:"3",ess:true},{iv:7,name:"5",ess:false},{iv:10,name:"m7",ess:true}] },
+    { id:"maj7",   suffix:"M7",    name:"メジャーセブンス",         intervals:[{iv:0,name:"R",ess:true},{iv:4,name:"3",ess:true},{iv:7,name:"5",ess:false},{iv:11,name:"M7",ess:true}] },
+    { id:"m7",     suffix:"m7",    name:"マイナーセブンス",         intervals:[{iv:0,name:"R",ess:true},{iv:3,name:"m3",ess:true},{iv:7,name:"5",ess:false},{iv:10,name:"m7",ess:true}] },
+    { id:"m7b5",   suffix:"m7-5",  name:"マイナーセブンスフラットファイブ", intervals:[{iv:0,name:"R",ess:true},{iv:3,name:"m3",ess:true},{iv:6,name:"b5",ess:true},{iv:10,name:"m7",ess:true}] },
+    { id:"dim",    suffix:"dim",   name:"ディミニッシュ",           intervals:[{iv:0,name:"R",ess:true},{iv:3,name:"m3",ess:true},{iv:6,name:"b5",ess:true}] },
+    { id:"dim7",   suffix:"dim7",  name:"ディミニッシュセブンス",   intervals:[{iv:0,name:"R",ess:true},{iv:3,name:"m3",ess:true},{iv:6,name:"b5",ess:true},{iv:9,name:"6",ess:true}] },
+    { id:"aug",    suffix:"aug",   name:"オーギュメント",           intervals:[{iv:0,name:"R",ess:true},{iv:4,name:"3",ess:true},{iv:8,name:"#5",ess:true}] },
+    { id:"sus2",   suffix:"sus2",  name:"サスペンデッド2nd",        intervals:[{iv:0,name:"R",ess:true},{iv:2,name:"2",ess:true},{iv:7,name:"5",ess:false}] },
+    { id:"sus4",   suffix:"sus4",  name:"サスペンデッド4th",        intervals:[{iv:0,name:"R",ess:true},{iv:5,name:"4",ess:true},{iv:7,name:"5",ess:false}] },
+    { id:"six",    suffix:"6",     name:"シックス",                 intervals:[{iv:0,name:"R",ess:true},{iv:4,name:"3",ess:true},{iv:7,name:"5",ess:false},{iv:9,name:"6",ess:true}] },
+    { id:"m6",     suffix:"m6",    name:"マイナーシックス",         intervals:[{iv:0,name:"R",ess:true},{iv:3,name:"m3",ess:true},{iv:7,name:"5",ess:false},{iv:9,name:"6",ess:true}] },
+    { id:"nine",   suffix:"9",     name:"ナインス",                 intervals:[{iv:0,name:"R",ess:true},{iv:4,name:"3",ess:true},{iv:7,name:"5",ess:false},{iv:10,name:"m7",ess:true},{iv:14,name:"9",ess:true}] },
+    { id:"add9",   suffix:"add9",  name:"アドナインス",             intervals:[{iv:0,name:"R",ess:true},{iv:4,name:"3",ess:true},{iv:7,name:"5",ess:false},{iv:14,name:"9",ess:true}] },
+    { id:"7sus4",  suffix:"7sus4", name:"セブンスサスフォー",       intervals:[{iv:0,name:"R",ess:true},{iv:5,name:"4",ess:true},{iv:7,name:"5",ess:false},{iv:10,name:"m7",ess:true}] },
+    { id:"six9",   suffix:"6/9",   name:"シックスナインス",         intervals:[{iv:0,name:"R",ess:true},{iv:4,name:"3",ess:true},{iv:7,name:"5",ess:false},{iv:9,name:"6",ess:true},{iv:14,name:"9",ess:true}] },
+    { id:"7b5",    suffix:"7b5",   name:"セブンスフラットファイブ", intervals:[{iv:0,name:"R",ess:true},{iv:4,name:"3",ess:true},{iv:6,name:"b5",ess:true},{iv:10,name:"m7",ess:true}] },
+    { id:"7s5",    suffix:"7#5",   name:"セブンスシャープファイブ", intervals:[{iv:0,name:"R",ess:true},{iv:4,name:"3",ess:true},{iv:8,name:"#5",ess:true},{iv:10,name:"m7",ess:true}] },
+    { id:"mmaj7",  suffix:"mM7",   name:"マイナーメジャーセブンス", intervals:[{iv:0,name:"R",ess:true},{iv:3,name:"m3",ess:true},{iv:7,name:"5",ess:false},{iv:11,name:"M7",ess:true}] }
+  ];
+
+  var CATEGORY_LABEL = { open:"オープン", barre:"バレー", highSimple:"ハイポジション", highSkip:"ハイポジション(弦飛び)", shellSimple:"シンプル省略形", shellSkip:"弦飛び省略形" };
+
+  var state = { rootPc: 0, qualityId: "maj", category: "all", includeOmit: true, visibleCount: 12 };
+  var PAGE_SIZE = 12;
+  var cache = {};
+
+  function noteAt(stringIdx, fret) { return (OPEN_PC[stringIdx] + fret) % 12; }
+
+  function generateVoicings(rootPc, chordType) {
+    var key = rootPc + "_" + chordType.id;
+    if (cache[key]) return cache[key];
+
+    var formulaPcs = chordType.intervals.map(function (t) { return (rootPc + t.iv) % 12; });
+    var essentialPcs = chordType.intervals.filter(function (t) { return t.ess; }).map(function (t) { return (rootPc + t.iv) % 12; });
+    var omittablePcs = chordType.intervals.filter(function (t) { return !t.ess; }).map(function (t) { return (rootPc + t.iv) % 12; });
+    var pcToName = {};
+    chordType.intervals.forEach(function (t) { pcToName[(rootPc + t.iv) % 12] = t.name; });
+
+    var seen = {};
+    var results = [];
+
+    function evaluate(frets) {
+      var soundingStrings = [];
+      for (var s = 0; s < 6; s++) if (frets[s] !== null) soundingStrings.push(s);
+      if (soundingStrings.length < 2) return;
+
+      var pcsPlayed = soundingStrings.map(function (s) { return noteAt(s, frets[s]); });
+      for (var i = 0; i < pcsPlayed.length; i++) {
+        if (formulaPcs.indexOf(pcsPlayed[i]) === -1) return;
+      }
+      var uniquePlayed = {};
+      pcsPlayed.forEach(function (pc) { uniquePlayed[pc] = true; });
+
+      for (var e = 0; e < essentialPcs.length; e++) {
+        if (!uniquePlayed[essentialPcs[e]]) return;
+      }
+      var missingOmittable = omittablePcs.filter(function (pc) { return !uniquePlayed[pc]; });
+      var isFull = missingOmittable.length === 0;
+
+      var frettedVals = soundingStrings.filter(function (s) { return frets[s] > 0; }).map(function (s) { return frets[s]; });
+      var minFret = 0, maxFret = 0, span = 0;
+      if (frettedVals.length) {
+        minFret = Math.min.apply(null, frettedVals);
+        maxFret = Math.max.apply(null, frettedVals);
+        span = maxFret - minFret;
+      }
+      if (span > MAX_SPAN) return;
+
+      var distinctFretted = {};
+      frettedVals.forEach(function (f) { distinctFretted[f] = true; });
+      var fingerCount = Object.keys(distinctFretted).length;
+      if (fingerCount > 4) return;
+
+      var sig = frets.map(function (f) { return f === null ? "x" : f; }).join("-");
+      if (seen[sig]) return;
+      seen[sig] = true;
+
+      var hasOpen = soundingStrings.some(function (s) { return frets[s] === 0; });
+      var isAdjacent = (soundingStrings[soundingStrings.length - 1] - soundingStrings[0] + 1) === soundingStrings.length;
+      var category;
+      if (soundingStrings.length <= 3) category = isAdjacent ? "shellSimple" : "shellSkip";
+      else if (hasOpen) category = "open";
+      else if (minFret >= 5) category = isAdjacent ? "highSimple" : "highSkip";
+      else category = "barre";
+
+      var bassIsRoot = pcsPlayed[0] === rootPc;
+
+      // a small "all"-tab bias so 2/3-string shell voicings don't crowd out fuller chords there;
+      // it's a constant per string-count group, so it never changes the order within their own tab
+      var fewStringsBias = soundingStrings.length <= 3 ? (4 - soundingStrings.length) * 8 : 0;
+
+      var score = fingerCount * 10 + span * 4 + (hasOpen ? 0 : 5) + minFret * 0.5 + (bassIsRoot ? 0 : 3) + fewStringsBias;
+
+      results.push({
+        frets: frets.slice(),
+        category: category,
+        isFull: isFull,
+        missingOmittable: missingOmittable.map(function (pc) { return pcToName[pc]; }),
+        toneNames: chordType.intervals.filter(function (t) { return uniquePlayed[(rootPc + t.iv) % 12]; }).map(function (t) { return t.name; }),
+        pcToName: pcToName,
+        fingerCount: fingerCount,
+        minFret: minFret,
+        maxFret: maxFret,
+        stringCount: soundingStrings.length,
+        score: score
+      });
+    }
+
+    for (var baseFret = 0; baseFret <= MAX_FRET - MAX_SPAN; baseFret++) {
+      var lowFret = baseFret === 0 ? 1 : baseFret;
+      var highFret = baseFret === 0 ? MAX_SPAN : baseFret + MAX_SPAN;
+      var perStringOptions = [];
+      for (var s = 0; s < 6; s++) {
+        var opts = [null, 0];
+        for (var f = lowFret; f <= highFret; f++) opts.push(f);
+        perStringOptions.push(opts);
+      }
+      var current = new Array(6);
+      (function rec(idx) {
+        if (idx === 6) { evaluate(current); return; }
+        var opts = perStringOptions[idx];
+        for (var i = 0; i < opts.length; i++) {
+          current[idx] = opts[i];
+          rec(idx + 1);
+        }
+      })(0);
+    }
+
+    results.sort(function (a, b) { return a.score - b.score; });
+    cache[key] = results;
+    return results;
+  }
+
+  function buildDiagramSVG(voicing) {
+    var frets = voicing.frets;
+    var frettedVals = [];
+    frets.forEach(function (f) { if (f !== null && f > 0) frettedVals.push(f); });
+    var minFret = 0, maxFret = 0;
+    if (frettedVals.length) {
+      minFret = Math.min.apply(null, frettedVals);
+      maxFret = Math.max.apply(null, frettedVals);
+    }
+    var displayStart, showNut;
+    if (minFret <= 1) { displayStart = 1; showNut = true; } else { displayStart = minFret; showNut = false; }
+    var rows = Math.max(3, maxFret - displayStart + 1);
+    if (rows > 4) rows = 4;
+
+    var svgW = 152, leftM = 28, rightM = 14;
+    var topM = 40, rowH = 24, bottomM = 10;
+    var stringLabelY = 10, openMuteY = 26;
+    var fretAreaH = rows * rowH;
+    var svgH = topM + fretAreaH + bottomM;
+    var stringGap = (svgW - leftM - rightM) / 5;
+
+    var css = getComputedStyle(document.documentElement);
+    var textColor = css.getPropertyValue("--text").trim() || "#211D16";
+    var textDim = css.getPropertyValue("--text-dim").trim() || "#6B6355";
+    var stringColor = css.getPropertyValue("--string").trim() || "#6E7C80";
+    var accent = css.getPropertyValue("--accent-strong").trim() || "#96711F";
+    var accent2 = css.getPropertyValue("--accent-2-strong").trim() || "#8C2A2A";
+    var lineColor = css.getPropertyValue("--line-strong").trim() || "rgba(0,0,0,0.3)";
+
+    var svg = [];
+    svg.push('<svg width="' + svgW + '" height="' + svgH + '" viewBox="0 0 ' + svgW + ' ' + svgH + '" role="img" aria-label="chord diagram">');
+
+    // nut (open position) or plain top line (upper-neck position)
+    if (showNut) {
+      svg.push('<rect x="' + leftM + '" y="' + (topM - 2) + '" width="' + (svgW - leftM - rightM) + '" height="3" fill="' + textColor + '"></rect>');
+    } else {
+      svg.push('<line x1="' + leftM + '" y1="' + topM + '" x2="' + (svgW - rightM) + '" y2="' + topM + '" stroke="' + lineColor + '" stroke-width="1"></line>');
+    }
+
+    // fret lines + per-row absolute fret number (always shown, so it's unambiguous which fret each row is)
+    for (var r = 1; r <= rows; r++) {
+      var y = topM + r * rowH;
+      svg.push('<line x1="' + leftM + '" y1="' + y + '" x2="' + (svgW - rightM) + '" y2="' + y + '" stroke="' + lineColor + '" stroke-width="1"></line>');
+    }
+    for (var r2 = 0; r2 < rows; r2++) {
+      var rowLabelY = topM + r2 * rowH + rowH / 2 + 3;
+      svg.push('<text x="' + (leftM - 9) + '" y="' + rowLabelY + '" font-size="9.5" fill="' + textDim + '" text-anchor="end">' + (displayStart + r2) + '</text>');
+    }
+
+    // string lines
+    for (var i = 0; i < 6; i++) {
+      var x = leftM + i * stringGap;
+      var w = i <= 2 ? 1.6 : 1;
+      svg.push('<line x1="' + x + '" y1="' + topM + '" x2="' + x + '" y2="' + (topM + fretAreaH) + '" stroke="' + stringColor + '" stroke-width="' + w + '"></line>');
+    }
+
+    // string number labels above the diagram, colored to match the string lines so they read as a
+    // different axis from the (dim-colored) fret numbers on the left and can't be confused with them
+    for (var i2 = 0; i2 < 6; i2++) {
+      var xs = leftM + i2 * stringGap;
+      svg.push('<text x="' + xs + '" y="' + stringLabelY + '" font-size="9.5" fill="' + stringColor + '" text-anchor="middle" font-weight="700">' + (6 - i2) + '</text>');
+    }
+
+    // per-string markers: fretted note shows scale degree, open shows degree in a hollow circle, muted shows a cross
+    for (var s2 = 0; s2 < 6; s2++) {
+      var x2 = leftM + s2 * stringGap;
+      var f = frets[s2];
+      if (f === null) {
+        svg.push('<text x="' + x2 + '" y="' + (openMuteY + 4) + '" font-size="12" fill="' + textColor + '" text-anchor="middle" font-weight="700">&#215;</text>');
+      } else if (f === 0) {
+        var pc0 = noteAt(s2, 0);
+        var deg0 = voicing.pcToName[pc0];
+        var isRoot0 = deg0 === "R";
+        svg.push('<circle cx="' + x2 + '" cy="' + openMuteY + '" r="8" fill="none" stroke="' + (isRoot0 ? accent2 : textColor) + '" stroke-width="1.5"></circle>');
+        svg.push('<text x="' + x2 + '" y="' + (openMuteY + 3) + '" font-size="7.5" fill="' + (isRoot0 ? accent2 : textColor) + '" text-anchor="middle" font-weight="700">' + deg0 + '</text>');
+      } else {
+        var pc = noteAt(s2, f);
+        var deg = voicing.pcToName[pc];
+        var isRoot = deg === "R";
+        var row = f - displayStart;
+        var cy = topM + row * rowH + rowH / 2;
+        var fill = isRoot ? accent2 : accent;
+        svg.push('<circle cx="' + x2 + '" cy="' + cy + '" r="9" fill="' + fill + '"></circle>');
+        svg.push('<text x="' + x2 + '" y="' + (cy + 3) + '" font-size="8.5" fill="#F5F0E4" text-anchor="middle" font-weight="700">' + deg + '</text>');
+      }
+    }
+
+    svg.push('</svg>');
+    return svg.join("");
+  }
+
+  function renderResults() {
+    var chordType = CHORD_TYPES.filter(function (c) { return c.id === state.qualityId; })[0];
+    var all = generateVoicings(state.rootPc, chordType);
+
+    var filtered = all.filter(function (v) {
+      if (state.category !== "all" && v.category !== state.category) return false;
+      if (!state.includeOmit && !v.isFull) return false;
+      return true;
+    });
+
+    var grid = document.getElementById("resultsGrid");
+    grid.innerHTML = "";
+
+    if (filtered.length === 0) {
+      var empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "このコードに一致する押さえ方が見つかりませんでした(検索範囲: 0〜12フレット)。";
+      grid.appendChild(empty);
+      document.getElementById("loadMoreWrap").hidden = true;
+      return;
+    }
+
+    var toShow = filtered.slice(0, state.visibleCount);
+    toShow.forEach(function (v) {
+      var card = document.createElement("div");
+      card.className = "card cat-" + v.category;
+
+      var top = document.createElement("div");
+      top.className = "card-top";
+      var topLeft = document.createElement("div");
+      topLeft.className = "card-top-left";
+      var chip = document.createElement("span");
+      chip.className = "chip";
+      chip.textContent = CATEGORY_LABEL[v.category];
+      topLeft.appendChild(chip);
+      if (v.category === "shellSimple" || v.category === "shellSkip") {
+        var subchip = document.createElement("span");
+        subchip.className = "subchip";
+        subchip.textContent = v.stringCount + "弦";
+        topLeft.appendChild(subchip);
+      }
+      top.appendChild(topLeft);
+      if (!v.isFull) {
+        var badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = v.missingOmittable.join("/") + "省略";
+        top.appendChild(badge);
+      }
+      card.appendChild(top);
+
+      var diagramWrap = document.createElement("div");
+      diagramWrap.className = "diagram";
+      diagramWrap.innerHTML = buildDiagramSVG(v);
+      card.appendChild(diagramWrap);
+
+      var meta = document.createElement("div");
+      meta.className = "card-meta";
+      meta.textContent = v.toneNames.join("-");
+      card.appendChild(meta);
+
+      var seq = document.createElement("div");
+      seq.className = "card-seq";
+      seq.textContent = "6→1弦: " + v.frets.map(function (f) { return f === null ? "x" : f; }).join("-");
+      card.appendChild(seq);
+
+      grid.appendChild(card);
+    });
+
+    var loadMoreWrap = document.getElementById("loadMoreWrap");
+    loadMoreWrap.hidden = filtered.length <= state.visibleCount;
+  }
+
+  function updateChordName() {
+    var chordType = CHORD_TYPES.filter(function (c) { return c.id === state.qualityId; })[0];
+    var label = NOTE_NAMES[state.rootPc] + chordType.suffix;
+    document.getElementById("chordNameDisplay").textContent = label;
+  }
+
+  function buildRootGrid() {
+    var wrap = document.getElementById("rootGrid");
+    NOTE_LABELS.forEach(function (label, pc) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill" + (pc === state.rootPc ? " active" : "");
+      btn.textContent = label;
+      btn.setAttribute("data-pc", pc);
+      btn.addEventListener("click", function () {
+        state.rootPc = pc;
+        state.visibleCount = PAGE_SIZE;
+        wrap.querySelectorAll(".pill").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        updateChordName();
+        renderResults();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function buildQualityGrid() {
+    var wrap = document.getElementById("qualityGrid");
+    CHORD_TYPES.forEach(function (ct) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill" + (ct.id === state.qualityId ? " active" : "");
+      btn.textContent = ct.suffix === "" ? "maj" : ct.suffix;
+      btn.title = ct.name;
+      btn.setAttribute("data-id", ct.id);
+      btn.addEventListener("click", function () {
+        state.qualityId = ct.id;
+        state.visibleCount = PAGE_SIZE;
+        wrap.querySelectorAll(".pill").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        updateChordName();
+        renderResults();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function buildCategoryTabs() {
+    var tabs = document.querySelectorAll("#categoryTabs .tab");
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        state.category = tab.getAttribute("data-cat");
+        state.visibleCount = PAGE_SIZE;
+        tabs.forEach(function (t) { t.classList.remove("active"); });
+        tab.classList.add("active");
+        renderResults();
+      });
+    });
+  }
+
+  function init() {
+    buildRootGrid();
+    buildQualityGrid();
+    buildCategoryTabs();
+    document.getElementById("includeOmit").addEventListener("change", function (e) {
+      state.includeOmit = e.target.checked;
+      state.visibleCount = PAGE_SIZE;
+      renderResults();
+    });
+    document.getElementById("loadMoreBtn").addEventListener("click", function () {
+      state.visibleCount += PAGE_SIZE;
+      renderResults();
+    });
+    updateChordName();
+    renderResults();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
